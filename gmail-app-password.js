@@ -70,8 +70,13 @@ function smtpSendCommand(socket, command, expectPrefix) {
   });
 }
 
+function tlsOptions(host, port) {
+  const insecure = process.env.GMAIL_INSECURE_TLS === '1';
+  return { host, port, rejectUnauthorized: !insecure };
+}
+
 async function sendMail(config, to, subject, body) {
-  const socket = tls.connect(465, 'smtp.gmail.com');
+  const socket = tls.connect(tlsOptions('smtp.gmail.com', 465));
   await new Promise((resolve, reject) => {
     socket.once('secureConnect', resolve);
     socket.once('error', reject);
@@ -105,7 +110,7 @@ async function sendMail(config, to, subject, body) {
 }
 
 function imapConnect() {
-  return tls.connect(993, 'imap.gmail.com');
+  return tls.connect(tlsOptions('imap.gmail.com', 993));
 }
 
 function waitForTagged(socket, tag) {
