@@ -2,3 +2,6 @@ google-oauth.json
 gmail-config.json
 deploy-config.json
 telegram-bridge.json
+node_modules/
+**/node_modules/
+**/dist/
