@@ -10,6 +10,7 @@ function usage() {
 
 Usage:
   node google-docs.js refresh
+  node google-docs.js list
   node google-docs.js get <DOCUMENT_ID>
   node google-docs.js insert <DOCUMENT_ID> <TEXT>
 
@@ -47,6 +48,24 @@ async function refreshAccessToken(config) {
     throw new Error(`Token refresh failed: ${res.status} ${JSON.stringify(data)}`);
   }
   return data.access_token;
+}
+
+async function listDocuments(accessToken) {
+  const query = new URLSearchParams({
+    q: "mimeType='application/vnd.google-apps.document' and trashed=false",
+    fields: 'files(id,name,modifiedTime,webViewLink)',
+    orderBy: 'modifiedTime desc',
+    pageSize: '100'
+  });
+
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?${query.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(`List documents failed: ${res.status} ${JSON.stringify(data)}`);
+  }
+  return data.files || [];
 }
 
 async function getDocument(accessToken, documentId) {
@@ -111,6 +130,12 @@ async function main() {
 
   if (cmd === 'refresh') {
     console.log(JSON.stringify({ ok: true, access_token: accessToken }, null, 2));
+    return;
+  }
+
+  if (cmd === 'list') {
+    const files = await listDocuments(accessToken);
+    console.log(JSON.stringify(files, null, 2));
     return;
   }
 
