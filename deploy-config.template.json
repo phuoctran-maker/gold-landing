@@ -1,0 +1,5 @@
+{
+  "githubToken": "YOUR_GITHUB_TOKEN",
+  "githubUsername": "YOUR_GITHUB_USERNAME",
+  "vercelToken": "YOUR_VERCEL_TOKEN"
+}
